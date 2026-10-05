@@ -25,6 +25,7 @@ no code change or update needed.
 | African ↔ African | Twi ↔ Yoruba, Hausa ↔ Amharic | align two local languages directly |
 | African ↔ other language | Twi ↔ French, Zulu ↔ Arabic | French, Arabic, Chinese, Portuguese are cached |
 | Monolingual | all Swahili sentences | any single language |
+| Journal literature | Afrikaans ↔ English abstracts | switch source with `AFRICA_CORPUS_REPO`, see [Data sources](#data-sources) |
 
 Every language's text is aligned on a shared key, so **any** two languages
 within a data source can be turned into a parallel corpus by a simple join.
@@ -752,6 +753,9 @@ export AFRICA_CORPUS_REPO=AfriSpeech/africa-corpus
 # watchtower literature (parallel + monolingual, shared keys across languages)
 export AFRICA_CORPUS_REPO=AfriSpeech/african-corpus-jw
 
+# peer-reviewed journal text (parallel + monolingual, 24 African languages)
+export AFRICA_CORPUS_REPO=AfriSpeech/africa-corpus-journals
+
 # MADLAD-400 African subset (monolingual only — synthetic per-document keys)
 export AFRICA_CORPUS_REPO=AfriSpeech/madlad-91-african
 ```
@@ -760,7 +764,14 @@ export AFRICA_CORPUS_REPO=AfriSpeech/madlad-91-african
 |---|---|---|---|
 | [`AfriSpeech/africa-corpus`](https://huggingface.co/datasets/AfriSpeech/africa-corpus) | 693 languages, ~16 M Bible verses | ✔ English / African / French, Arabic, Chinese, Portuguese | Bibles per language |
 | [`AfriSpeech/african-corpus-jw`](https://huggingface.co/datasets/AfriSpeech/african-corpus-jw) | 129 African languages, watchtower literature | ✔ same keys across languages | single version each |
+| [`AfriSpeech/africa-corpus-journals`](https://huggingface.co/datasets/AfriSpeech/africa-corpus-journals) | 24 African languages, 125 k sentences of peer-reviewed journal text | ✔ English / African / French, Portuguese, Arabic | single version each |
 | [`AfriSpeech/madlad-91-african`](https://huggingface.co/datasets/AfriSpeech/madlad-91-african) | 85 African languages, ~60 GB web text | ✗ (unique keys per document) | `@1` clean / `@2` noisy |
+
+`africa-corpus-journals` is the scholarly complement to the two religious
+corpora: humanities, linguistics and social-science articles harvested from the
+NHS Knowledge and Library Hub (EBSCO), with open-access full text resolved via
+DOI. Read that dataset's card before using it — coverage is dominated by
+Afrikaans (74%) and the domain is **not** health.
 
 `madlad-91-african` has no shared keys, so `parallel()` / `--target`
 return nothing for it — use `--monolingual` only. `sw@1` selects its clean
@@ -805,6 +816,11 @@ python africa_corpus.py --source hau --target fr
 
 # Monolingual Amharic
 python africa_corpus.py --source amh --monolingual
+
+# Journal literature instead of scripture (point at a different data source)
+export AFRICA_CORPUS_REPO=AfriSpeech/africa-corpus-journals
+python africa_corpus.py --source afr --target en   # Afrikaans <-> English abstracts
+python africa_corpus.py --source swa --monolingual
 ```
 
 Each writes a CSV named after the languages (e.g. `swc_en_parallel.csv`,
